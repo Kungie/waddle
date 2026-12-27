@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/Kungie/waddle/releases/latest/download/Waddle-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png"><img src="docs/images/download-light.png" height="44" alt="Download for Mac"></picture></a>
+  <a href="https://github.com/Kungie/waddle/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://waddle.erenkahraman.dev/assets/downloads-dark.svg"><img src="https://waddle.erenkahraman.dev/assets/downloads-light.svg" height="44" alt="Downloads so far"></picture></a>
 </p>
 
 <p align="center"><a href="https://waddle.erenkahraman.dev">Website</a> · <a href="https://github.com/Kungie/waddle/releases">Releases</a></p>

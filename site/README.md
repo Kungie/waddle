@@ -25,7 +25,7 @@ The example projects are in `brand/src/sample.mjs` and `brand/src/past.mjs`. A p
 
 ## Publishing
 
-`.github/workflows/site.yml` puts this folder on GitHub Pages after each push to `main` that changes it.
+`.github/workflows/site.yml` puts this folder on GitHub Pages after each push to `main` that changes it, and four times a day for the counter in the main README: `brand/src/count.mjs` adds up the downloads of the disk images and draws `assets/downloads-*.svg`. If GitHub does not answer, the site stays as it was.
 
 - Compare the penguins in `index.html` with `src/app/web/species.js` when one of them changes.
 - The download links always lead to the newest release.
