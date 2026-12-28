@@ -9,7 +9,7 @@ import { goodHost, known, way } from './ssh.ts';
 
 const FILE = join(HOME, 'machines.json');
 /** Calls about one session, folder, task or terminal. Everything else is about this Mac. */
-const ROOM = new Set(['send', 'stop', 'hurry', 'unsay', 'answer', 'shown', 'deskRun', 'deskSkip', 'mode', 'effort', 'model', 'tasks', 'points', 'since', 'rewind', 'compact', 'relay', 'commit', 'push', 'bring', 'subject', 'pull', 'around', 'usage', 'notes', 'note', 'saveNote', 'papers', 'paper', 'savePaper', 'removePaper', 'changes', 'diff', 'pulls', 'files', 'termOpen', 'actions', 'rename', 'skills', 'trust']);
+const ROOM = new Set(['send', 'stop', 'hurry', 'unsay', 'answer', 'shown', 'deskRun', 'deskSkip', 'mode', 'effort', 'model', 'tasks', 'points', 'since', 'rewind', 'compact', 'relay', 'commit', 'push', 'bring', 'subject', 'pull', 'around', 'usage', 'notes', 'note', 'saveNote', 'papers', 'paper', 'savePaper', 'removePaper', 'changes', 'diff', 'pulls', 'files', 'termOpen', 'actions', 'rename', 'skills', 'trust', 'solids', 'solid', 'solidSave', 'solidExport']);
 const FOLDER = new Set(['new', 'branch', 'signs', 'tree', 'peek', 'here', 'papers', 'paper', 'savePaper', 'removePaper', 'termOpen', 'actions', 'scheduleSave']);
 const ID = new Set(['open', 'remove', 'fork', 'scheduleRun', 'scheduleRemove', 'termRead', 'termType', 'termSize', 'termShut']);
 const ACCOUNT = new Set(['login', 'loginAnswer', 'loginStop', 'logout', 'models']);
@@ -122,7 +122,8 @@ export class Far {
       case 'new': case 'branch': case 'open': case 'fork': return { out: this.#whole(m, out) };
       case 'remove': this.#sessions(m, out); m.rooms.delete(String(a.id)); return { out: { sessions: true } };
       case 'tree': return { out: out.map((f: any) => ({ ...f, path: far(f.path) })) };
-      case 'peek': return { out: { ...out, path: far(out.path) } };
+      case 'solids': return { out: out.map((f: any) => ({ ...f, path: far(f.path) })) };
+      case 'solidExport': case 'peek': return { out: { ...out, path: far(out.path) } };
       case 'papers': return { out: { ...out, cwd: far(out.cwd) } };
       case 'scheduleSave': case 'scheduleRun': case 'scheduleRemove': m.seen.tasks = out.map(this.#task(m)); return { out: { tasks: true } };
       default: return { out };

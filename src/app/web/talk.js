@@ -29,6 +29,7 @@ function came(i, body) {
   if (i.state === 'run') return ['ink', ''];
   if (i.state === 'error') return i.out === 'Stopped' || /aborted$/.test(i.out) ? ['cloud', 'stopped'] : /timed out after/.test(i.out) ? ['cloud', 'timed out'] : ['rose', 'failed'];
   if (body) { const n = (c) => body.querySelectorAll(c).length, plus = n('.add'), minus = n('.cut2'), sum = own([plus && `+${plus}`, minus && `−${minus}`].filter(Boolean).join(' ') || '0'); return i.faults ? ['cloud', [sum, own('\u00a0\u00a0'), i.faults === 1 ? '1 error' : `${i.faults} errors`]] : ['local', sum]; }
+  { const n = i.tool === 'build3d' && /^(\d+) parts?\b/.exec(i.out)?.[1]; if (n) return i.faults ? ['cloud', i.faults === 1 ? '1 thing to fix' : `${i.faults} things to fix`] : ['local', n === '1' ? '1 part' : `${n} parts`]; }
   if (i.tool === 'terminal' && /^The user did not run it/.test(i.out)) return ['cloud', 'not run'];
   { const c = i.tool === 'terminal' && /Ended with exit code (\d+)$/.exec(i.out); if (c) return c[1] === '0' ? ['local', 'done'] : ['rose', own(`exit code ${c[1]}`)]; }
   if (/^(grep|find|ls)$/.test(i.tool) && (!i.out.trim() || /^(No \w+ found|\(empty)/.test(i.out))) return ['cloud', 'nothing found'];
@@ -41,7 +42,7 @@ function shots(id) {
   const at = shown, el = h('div.shots'); SHOTS.observe(el);
   el.load = async () => {
     const got = await ask('shown', { room: at, id }).catch(() => []); if (!got.length) return el.remove();
-    fill(el, got.map((f) => { const open = async () => { f.path ??= await ask('attach', { name: `${f.name}.${f.type.split('/')[1]?.replace('jpeg', 'jpg') ?? 'png'}`, data: f.data }).catch(() => null); if (f.path) tell('preview', f.data ? `file://${f.path}` : f.path); };
+    const model = room()?.items.get(id); fill(el, got.map((f) => { const open = async () => { if (model?.tool === 'build3d') return tell('preview', model.on); f.path ??= await ask('attach', { name: `${f.name}.${f.type.split('/')[1]?.replace('jpeg', 'jpg') ?? 'png'}`, data: f.data }).catch(() => null); if (f.path) tell('preview', f.data ? `file://${f.path}` : f.path); };
       return f.data ? h('button.shot', { title: own(f.name), 'aria-label': own(f.name), onclick: open }, h('img', { src: `data:${f.type};base64,${f.data}`, alt: '', onload: settle })) : h('button.att', { title: own(f.path), onclick: open }, line('file', 14), h('span.cut', own(f.name))); }));
     settle();
   };

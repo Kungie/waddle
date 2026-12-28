@@ -6,7 +6,7 @@ import { isLocal, payerFor } from '../membrane/guard.ts';
 import { idOf, modeOf } from '../state.ts';
 import { searching } from './websearch.ts';
 
-const EXTRA = new Set(['agent', 'task', 'note', 'recall', 'show', 'steps', 'question', 'terminal', 'web_search']);
+const EXTRA = new Set(['agent', 'task', 'note', 'recall', 'show', 'steps', 'question', 'terminal', 'build3d', 'web_search']);
 /** From this size on a model has room for any single result. */
 const ROOM = 65_536;
 const SHORT = `- Read a file before you change it. Do all of what was asked and nothing else.

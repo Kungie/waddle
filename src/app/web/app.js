@@ -4,6 +4,7 @@ import { asks, extreme, hostOf, keep, loose, machineOf, meta, ofProject, on, roo
 import { addMachine, again as reconnect, byHand, chooseFar, heading, standing } from './machines.js';
 import { addItems, beat, jump, reach, showLive, showTalk, showWaits, talk } from './talk.js';
 import { show as preview } from './files.js';
+import { isModel, openModel } from './model.js';
 import { askPulls, pullOf, pullSign } from './pulls.js';
 import { chooseFolder, heard, addFiles, addImages, buttons, closeList, dictate, dock, efforts, focus, folders, halt, listKeys, models, nextMode, notice, openList, say, setDraft, showDock } from './composer.js';
 import { openPlug, plugged } from './plug.js';
@@ -335,7 +336,7 @@ function hear(e) {
       if (e.all) { r.items = new Map(e.all.map((i) => [i.id, i])); r.live = e.live ?? []; if (here) showTalk(); }
       for (const i of e.add ?? []) r.items.set(i.id, i);
       if (e.live) r.live = e.live;
-      if (here) { if (e.add) addItems(e.room, e.add); if (e.live) showLive(); if (first) drawBar(); if (e.add?.some((i) => i.kind === 'tool' && i.state === 'ok' && /^(edit|write|bash|agent)$/.test(i.tool))) tell('worked'); }
+      if (here) { if (e.add) addItems(e.room, e.add); if (e.live) showLive(); if (first) drawBar(); if (e.add?.some((i) => i.kind === 'tool' && i.state === 'ok' && /^(edit|write|bash|agent)$/.test(i.tool))) tell('worked'); const made = !only && !S.page && e.add?.findLast((i) => i.kind === 'tool' && i.tool === 'build3d' && i.state === 'ok' && i.input.action === 'check'); if (made) openModel(made.on, true); }
       if (first && r.items.size) drawRooms();
       return;
     }
@@ -403,7 +404,7 @@ addEventListener('drop', (e) => {
   e.preventDefault(); const path = e.dataTransfer.getData('application/x-waddle'); if (path) return void addFiles([path]);
   if (!isMac) addImages([...e.dataTransfer.files]); // the Mac app says where they are, see drop below
 });
-on('preview', (path) => { if (path.endsWith('/')) return; preview(path); tell('panel', 'files'); });
+on('preview', (path) => { if (path.endsWith('/')) return; if (isModel(path)) return openModel(path); preview(path); tell('panel', 'files'); });
 on('panel-again', () => showSide(true)); on('plugins', () => showSide(true));
 // The empty top of the window moves it, as in every Mac app.
 addEventListener('mousedown', (e) => { if (isMac && e.button === 0 && e.clientY < 52 && !e.target.closest('button,input,a,select,.pane,.page nav,.page main > *,.card')) void native(e.detail === 2 ? 'zoom' : 'drag'); });

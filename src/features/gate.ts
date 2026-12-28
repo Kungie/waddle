@@ -110,6 +110,14 @@ function weigh(tool: string, input: Record<string, any>, cwd: string, mode: Mode
     return mode === 'auto' && !friend ? yes : { do: 'ask', title: 'Read outside this folder', body: path, always: `read ${path}`, note: 'this path' };
   }
 
+  if (tool === 'build3d') {
+    if (input.action === 'guide') return yes;
+    const read = weigh('read', { path: input.path }, cwd, mode, allowed, theirs, friend); if (input.action !== 'export') return read;
+    // One question at a time: a model from elsewhere is copied here first.
+    if (read.do !== 'allow') return read.do === 'block' ? read : no('Only a model of this folder is exported');
+    return typeof input.to === 'string' && input.to ? weigh('write', { path: input.to, content: `${input.path} as a file for a printer` }, cwd, mode, allowed, theirs, friend) : no('Say where to write it, with to');
+  }
+
   if (tool === 'task' && input.action !== 'start') return yes;
 
   if (WRITES.has(tool)) {
@@ -233,8 +241,8 @@ export function gate(pi: ExtensionAPI) {
   const yours = new Set<string>(), friends = new Set<string>();
   pi.on('tool_call', async (event, ctx: ExtensionContext) => {
     try {
-      const input = event.input as Record<string, any>, friend = forFriend(ctx), allowed = friend ? friends : yours, files = READS.has(event.toolName) || WRITES.has(event.toolName);
-      const at = () => (files ? places(ctx.cwd, input.path) : []), before = at(), pass = () => { if (!WRITES.has(event.toolName)) return; if (cleared.size > 50) cleared.delete(cleared.keys().next().value!); cleared.set(event.toolCallId, before); };
+      const input = event.input as Record<string, any>, friend = forFriend(ctx), allowed = friend ? friends : yours, model = event.toolName === 'build3d', writes = WRITES.has(event.toolName) || (model && input.action === 'export'), files = READS.has(event.toolName) || writes || model;
+      const at = () => (files ? places(ctx.cwd, model && writes ? input.to : input.path) : []), before = at(), pass = () => { if (!writes) return; if (cleared.size > 50) cleared.delete(cleared.keys().next().value!); cleared.set(event.toolCallId, before); };
       const verdict = judge(event.toolName, input, ctx.cwd, rightsOf(ctx), allowed, given.get(idOf(ctx)), friend);
       if (verdict.do === 'allow') return pass();
       if (verdict.do === 'block') return { block: true, reason: verdict.why };

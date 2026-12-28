@@ -9,6 +9,7 @@ import { box } from './features/box.ts';
 import { checks } from './features/check.ts';
 import { computer } from './features/computer.ts';
 import { phone } from './features/phone.ts';
+import { build3d } from './features/build3d.ts';
 import { web } from './features/fetch.ts';
 import { websearch } from './features/websearch.ts';
 import { skills } from './features/skills.ts';
@@ -62,7 +63,7 @@ export default function waddle(pi: ExtensionAPI) {
   base(pi);
   pi.on('before_agent_start', (event) => { (event.systemPromptOptions.sections ??= {}).how_you_work = WORK; });
   pi.on('before_agent_start', (event, ctx) => { if (isLoose(ctx.cwd)) (event.systemPromptOptions.sections ??= {}).no_project = 'This session belongs to no project. The working folder is an empty one of its own: use it for files you need on the way. When the user wants to work on their files, ask which folder they mean.'; (event.systemPromptOptions.sections ??= {}).newest_message = 'A message of the user that arrives while you work is their newest wish and wins over what you were doing: before the next call, answer it or say in one line what you change, then act on it.'; });
-  plan(pi); rewind(pi); tasks(pi); privacy(pi); steps(pi); show(pi); question(pi); terminal(pi); browser(pi); together(pi); computer(pi); phone(pi); relay(pi); agents(pi, base); smallRules(pi);
+  plan(pi); rewind(pi); tasks(pi); privacy(pi); steps(pi); show(pi); question(pi); terminal(pi); browser(pi); together(pi); computer(pi); phone(pi); build3d(pi); relay(pi); agents(pi, base); smallRules(pi);
   pi.on('session_start', (_event, ctx) => {
     if (ctx.mode === 'tui') screen(pi, ctx);
   });

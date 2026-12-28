@@ -17,6 +17,7 @@ const TOURS = {
   usage: [['.pane', 'Usage', 'How full each account is, then tokens or price by model. Point at a day to see it.']],
   people: [['.pane', 'People and agents', 'An invite is for one person and can be taken back. A viewer reads, an editor also writes. What an editor asks for runs on their own account. Friends whose code you know can be invited by name.']],
   local: [['.pane', 'This machine', 'Models that run here, and how much memory is left for them.']],
+  model: [['.scene', '3D model', 'Drag to turn it, scroll to come closer, click a part to see what it is made of. What you change here is written into the file, so the agent works on with it.']],
   profile: [['.page main', 'Profile', 'Friends see this name and this penguin. With your invite code they can call you into a session, as long as you are on the same network.']],
   inbox: [['.page main', 'Inbox', 'Invitations from friends, and what is new in Waddle.']],
   settings: [['.page nav', 'Settings', 'What each provider, agent and tool may do. Language, light mode, updates and your data are under App.']],

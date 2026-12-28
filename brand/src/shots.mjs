@@ -11,7 +11,7 @@ import { GOOGLE_MODELS } from '@earendil-works/pi-ai/providers/google.models';
 import { OPENAI_MODELS } from '@earendil-works/pi-ai/providers/openai.models';
 import { named } from './mac.mjs';
 import { PAST, second } from './past.mjs';
-import { claude, FIRST, hub, project, SECOND, THIRD } from './sample.mjs';
+import { claude, FIRST, FOURTH, hub, project, SECOND, THIRD } from './sample.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url)), out = join(root, 'brand/shots'), KEY = 'pictures-of-the-app';
 const home = realpathSync(mkdtempSync(join(tmpdir(), 'waddle-shots-'))), work = join(home, 'harbor'), other = join(home, 'tides'), own = join(home, '.waddle'), profile = join(home, 'chrome');
@@ -22,7 +22,7 @@ const here = ({ id, name, reasoning, input, cost, contextWindow, maxTokens, thin
 writeFileSync(join(own, 'agent', 'models.json'), JSON.stringify({ providers: {
   anthropic: { apiKey: 'none', baseUrl: model.url }, openai: { apiKey: 'none', models: [here(OPENAI_MODELS['gpt-6.2-sol'])] }, google: { apiKey: 'none', models: [here(GOOGLE_MODELS['gemini-pro-latest'])] },
 } }));
-writeFileSync(join(own, 'app.json'), JSON.stringify({ seen: ['setup', 'main', 'files', 'context', 'changes', 'browser', 'github', 'usage', 'people', 'local', 'settings', 'mine', 'schedule', 'terminal', 'phone', 'extensions', 'profile', 'inbox'], folders: [work, other], projects: [work, other], last: work,
+writeFileSync(join(own, 'app.json'), JSON.stringify({ seen: ['setup', 'main', 'files', 'context', 'changes', 'browser', 'model', 'github', 'usage', 'people', 'local', 'settings', 'mine', 'schedule', 'terminal', 'phone', 'extensions', 'profile', 'inbox'], folders: [work, other], projects: [work, other], last: work,
   layout: { mine: ['steps', 'pulls', 'limits', 'context', 'changes', 'agents', 'local'], width: 340, left: true, near: 248, shut: [] }, pulls: true }));
 
 // A shell in the pictures says where it is, not whose machine this is.
@@ -119,6 +119,10 @@ try {
   await tell('branch'); await wait('the branch', `return (await import('/state.js')).S.current!=='${example}'`); await pause(900); room = await id(); await api('mode', { room, mode: 'auto' }); await say(THIRD);
   await wait('the greeting', `${state} return !m.busy&&S.rooms.get(S.current).items.size>4`); await panel('changes'); await pause(900); await js(`$('.pane .file')?.click();$('.commit input').focus()`); await send('Input.insertText', { text: 'Greet people by name' }); await shot('branch');
   await tell('go', example); await pause(700); await panel('context'); const top = await js(`${state} return m.efforts.at(-1)`); room = await id(); await api('effort', { room, effort: top }); await api('mode', { room, mode: 'auto' }); await api('level', { room, level: 'Cloud' }); await pause(1200); await shot('max');
+  // A thing designed in the other project. Its panel opens by itself.
+  await tell('new', other); await pause(900); room = await id(); await api('mode', { room, mode: 'auto' }); await say(FOURTH);
+  await wait('the case', `${state} return !m.busy&&S.rooms.get(S.current).items.size>4`); await wait('the model', `return !!$('.scene canvas')`); await pause(1500); await tell('jump');
+  await js(`[...document.querySelectorAll('.pane .link')].find((b)=>b.textContent==='Larger').click()`); await pause(900); await shot('model');
   ws.close();
 } finally {
   const gone = [node, browser].map((p) => new Promise((ok) => (p.exitCode === null ? p.once('exit', ok) : ok())));

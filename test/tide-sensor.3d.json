@@ -1,0 +1,72 @@
+{
+  "name": "Tide sensor case",
+  "sizes": {
+    "width": { "value": 96, "min": 80, "max": 140, "label": "Width" },
+    "depth": { "value": 64, "min": 56, "max": 100, "label": "Depth" },
+    "height": { "value": 38, "min": 32, "max": 60, "label": "Height" },
+    "wall": { "value": 3, "min": 2, "max": 5, "label": "Wall" },
+    "post": "wall + 7"
+  },
+  "parts": [
+    {
+      "name": "Body", "material": "ASA", "made": "print", "note": "Keeps the board dry, screwed to the pier",
+      "shape": [
+        { "add": "box", "name": "Outside", "size": ["width", "depth", "height"], "round": 12, "soft": [2, 0] },
+        { "cut": "box", "name": "Inside", "size": ["width - 2 * wall", "depth - 2 * wall", "height"], "round": "12 - wall", "at": [0, 0, "wall"] },
+        { "add": "cylinder", "name": "Posts for the lid", "d": 9, "h": "height", "at": ["width / 2 - post", "depth / 2 - post", 0], "mirror": ["x", "y"] },
+        { "add": "box", "name": "Ears", "size": [16, 26, 5], "round": 8, "soft": [0, 1], "at": ["width / 2 + 6", 0, 0], "mirror": "x" },
+        { "cut": "cylinder", "name": "Screw holes, outside", "d": 5, "h": 5, "at": ["width / 2 + 7", 0, 0], "mirror": "x" },
+        { "cut": "cylinder", "name": "Screw holes, lid", "d": 3, "h": 16, "at": ["width / 2 - post", "depth / 2 - post", "height - 16"], "mirror": ["x", "y"] },
+        { "cut": "cylinder", "name": "Hole for the cable", "d": 12, "h": 20, "axis": "y", "at": [0, "-depth / 2 - 5", "height / 2"] }
+      ]
+    },
+    {
+      "name": "Lid", "material": "ASA", "made": "print", "note": "Lies on a seal, held by four screws",
+      "at": [0, 0, "height + 1.5"],
+      "shape": [
+        { "add": "box", "name": "Plate", "size": ["width", "depth", 5], "round": 12, "soft": [0, 2.5] },
+        { "cut": "cylinder", "name": "Seats of the screws", "d": 6.4, "h": 3, "at": ["width / 2 - post", "depth / 2 - post", 2], "mirror": ["x", "y"] },
+        { "cut": "cylinder", "name": "Screw holes", "d": 3.4, "h": 5, "at": ["width / 2 - post", "depth / 2 - post", 0], "mirror": ["x", "y"] },
+        { "cut": "ball", "name": "Window for the sensor", "d": 26, "at": [0, 0, 14] },
+        { "cut": "cylinder", "name": "Opening", "d": 12, "h": 5, "at": [0, 0, 0] }
+      ]
+    },
+    {
+      "name": "Seal", "material": "Rubber", "made": "bought", "note": "1.5 mm, cut from a sheet",
+      "at": [0, 0, "height"],
+      "shape": [
+        { "add": "box", "size": ["width - 1", "depth - 1", 1.5], "round": 11.5 },
+        { "cut": "box", "size": ["width - 2 * wall", "depth - 2 * wall", 1.5], "round": "12 - wall" }
+      ]
+    },
+    {
+      "name": "Board", "material": { "name": "Circuit board", "density": 1.85 }, "made": "bought", "note": "Reads the height every minute",
+      "at": [0, 0, "wall"],
+      "shape": [
+        { "add": "box", "name": "Plate", "size": ["width - 34", "depth - 14", 1.6], "round": 2, "at": [0, 0, 5] },
+        { "add": "cylinder", "name": "Feet", "d": 5, "h": 5, "at": ["width / 2 - 22", "depth / 2 - 12", 0], "mirror": ["x", "y"] },
+        { "add": "cylinder", "name": "Sensor", "d": 11, "h": 14, "at": [0, 0, 6.6], "soft": [0, 1] },
+        { "add": "box", "name": "Radio", "size": [16, 12, 3], "at": ["width / 2 - 28", 8, 6.6] },
+        { "add": "box", "name": "Battery plug", "size": [8, 10, 6], "at": ["28 - width / 2", -8, 6.6] }
+      ]
+    },
+    {
+      "name": "Screws", "material": "Stainless steel", "made": "bought", "note": "M3, 16 mm",
+      "at": ["width / 2 - post", "depth / 2 - post", "height - 11.5"], "mirror": ["x", "y"],
+      "shape": [
+        { "add": "cylinder", "d": 2.9, "h": 15 },
+        { "add": "cylinder", "name": "Head", "d": 5.6, "h": 2.6, "at": [0, 0, 15], "soft": [0, 0.6] },
+        { "cut": "cylinder", "name": "Drive", "d": 2.5, "h": 2, "at": [0, 0, 16] }
+      ]
+    },
+    {
+      "name": "Cable gland", "material": "Nylon", "made": "bought", "note": "M12, keeps water out",
+      "at": [0, "wall - depth / 2 + 3", "height / 2"],
+      "shape": [
+        { "add": "cylinder", "name": "Thread", "d": 11.8, "h": "wall + 13", "axis": "y", "at": [0, "-wall - 13", 0] },
+        { "add": "cylinder", "name": "Nut", "d": 17, "h": 6, "axis": "y", "at": [0, "-wall - 9", 0], "bevel": 1 },
+        { "cut": "cylinder", "name": "For the cable", "d": 6, "h": "wall + 13", "axis": "y", "at": [0, "-wall - 13", 0] }
+      ]
+    }
+  ]
+}

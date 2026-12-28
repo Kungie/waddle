@@ -7,7 +7,7 @@ import { cleared, real } from './gate.ts';
 
 const MOVED = 'This path leads somewhere else than when it was allowed. Look again, then try once more';
 
-export async function writeAt(path: string, text: string, places: readonly string[]) {
+export async function writeAt(path: string, text: string | Uint8Array, places: readonly string[]) {
   const at = real(path); if (!places.includes(at)) throw new Error(MOVED);
   const how = constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0), file = await open(at, how).catch((e) => { if (e.code !== 'ENOENT') throw e; return open(at, how | constants.O_CREAT | constants.O_EXCL, 0o666); });
   try {

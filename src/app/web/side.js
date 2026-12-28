@@ -2,6 +2,7 @@
 import { drawFiles } from './files.js';
 import { drawTerminal } from './term.js';
 import { drawPhone } from './phone.js';
+import { drawModel, known as models3d, rest as restModel } from './model.js';
 import { drawPlugins, plugged } from './plug.js';
 import { ago, base, bytes, call, cap, clock, count, familyTone, fill, h, isMac, line, money, native, raw, spanOf, sq, until, own, spoken, steady, t } from './kit.js';
 import { meta, ofProject, on, room, S, tell } from './state.js';
@@ -14,7 +15,7 @@ import { leftOver, marks, review, sendMarks } from './review.js';
 import { keepPulls, pullRow } from './pulls.js';
 
 let opening = false;
-export const PANELS = { mine: 'Overview', context: 'Context', changes: 'Changes', files: 'Files', terminal: 'Terminal', browser: 'Browser', phone: 'Phone', github: 'GitHub', usage: 'Usage', people: 'People and agents', local: 'This machine', plugins: 'Plugins' };
+export const PANELS = { mine: 'Overview', context: 'Context', changes: 'Changes', files: 'Files', terminal: 'Terminal', browser: 'Browser', phone: 'Phone', github: 'GitHub', usage: 'Usage', people: 'People and agents', local: 'This machine', model: '3D model', plugins: 'Plugins' };
 const tabs = h('div.tabs', { role: 'tablist' }, Object.entries(PANELS).map(([id, name]) => h('button.tool', { role: 'tab', title: name, 'aria-label': name, 'data-panel': id, onclick: () => tell('panel', id) }, line(id))));
 /** How full the context may get before older turns become a note. */
 const autoRow = () => !room()?.visit && h('div.kv', h('span.dim', 'Compact on its own at'), ownPick(S.spec.find((s) => s.key === 'huddle.auto'), S.settings['huddle.auto'], (value) => { S.settings['huddle.auto'] = value; call('set', { key: 'huddle.auto', value }).catch(say); }));
@@ -38,10 +39,10 @@ let pane = null, shown = '', turn = 0, poll = 0;
 export function showSide(quiet) {
   const id = S.panel, key = `${id} ${S.current}`;
   if (quiet && !S.open) return;
-  for (const t of tabs.children) { const now = t.dataset.panel === id; if (t.dataset.panel === 'phone') t.hidden = !S.phone && !now; if (t.dataset.panel === 'plugins') t.hidden = !plugged().length && !now; t.classList.toggle('on', now); t.setAttribute('aria-selected', now); }
+  for (const t of tabs.children) { const now = t.dataset.panel === id; if (t.dataset.panel === 'phone') t.hidden = !S.phone && !now; if (t.dataset.panel === 'model') t.hidden = !now && !models3d(); if (t.dataset.panel === 'plugins') t.hidden = !plugged().length && !now; t.classList.toggle('on', now); t.setAttribute('aria-selected', now); }
   clearInterval(poll);
   if (shown !== key || !pane) { pane?.remove(); pane = h('div.pane'); shown = key; side.append(pane); }
-  if (id !== 'browser') hideWeb();
+  if (id !== 'browser') hideWeb(); if (id !== 'model') restModel();
   const mine = ++turn, box = pane, live = () => mine === turn && box === pane;
   const put = (...kids) => { if (!live()) return; const top = box.scrollTop; fill(box, ...kids); box.scrollTop = top; steady(box); };
   Promise.resolve(draw[id](put, live)).catch((e) => put(h('h2', PANELS[id]), h('p.dim', e.message)));
@@ -171,7 +172,7 @@ const draw = {
   files: drawFiles,
   terminal: (put, live) => drawTerminal(put, live, pane, (to) => { tell('panel', 'browser'); go(to); }),
 
-  phone: drawPhone, plugins: (put, live) => drawPlugins(put, live, pane),
+  phone: drawPhone, model: (put, live) => drawModel(put, live, { big: () => S.width > 560, larger() { wide(S.width > 560 ? 340 : Math.max(580, innerWidth - (S.left ? S.near : 0) - 440)); void keepLayout(); refresh(); } }), plugins: (put, live) => drawPlugins(put, live, pane),
 
   browser(put) {
     if (web.parentNode !== pane) { put(); pane.style.cssText = 'padding:0;display:flex;flex-direction:column;overflow:hidden'; pane.append(addressBar, web); }

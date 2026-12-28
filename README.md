@@ -28,6 +28,7 @@
 - **Extensions.** MCP servers, hooks and plugins, from a list or your own, and the skills of your project after you say yes.
 - **Yours.** Dark or light, in ten languages besides English.
 - **Side by side.** A session on its own Git branch, two sessions next to each other, a terminal, files, a browser and your simulator in one window.
+- **3D models.** The agent designs a thing out of parts, and you turn it, cut it open, measure it, change its sizes and save it for a 3D printer.
 - **Commit to pull request.** Read the changes, comment on lines, commit, push and open the pull request.
 - **Local models.** Ollama, LM Studio, llama.cpp and vLLM are found on their own, on your Mac or on a server of yours over SSH.
 

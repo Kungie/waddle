@@ -41,6 +41,7 @@ import { agentDir, Room } from './room.ts';
 import { Schedule } from './schedule.ts';
 import { setDesk, plain, type Ran } from '../features/desk.ts';
 import { shown } from './pictures.ts';
+import { exportSolid, readSolid, solids, writeSolid } from './solids.ts';
 import { attached, pack, peek, store, tree } from './look.ts';
 import { given } from '../features/gate.ts';
 import { fork, move, nameIt } from './sessions.ts';
@@ -296,6 +297,8 @@ export async function serve(on: number | { sock: string } = 0) {
     attach: (a) => store(String(a.name), String(a.data)),
     tree: (a) => tree(dir(a.dir)),
     peek: (a) => peek(String(a.path)),
+    /** 3D models, see solids.ts. The window builds and draws them. */
+    solids: (a) => solids(where(a)), solid: (a) => readSolid(String(a.path), Number(a.at) || undefined), solidSave: (a) => writeSolid(where(a), String(a.path), String(a.text ?? ''), Number(a.at)), solidExport: (a) => exportSolid(where(a), String(a.path), String(a.name), Buffer.from(String(a.data ?? ''), 'base64')),
     pick: (a) => new Promise((ok) => { const what = a.kind === 'folder' ? 'folder' : `file${a.kind === 'photos' ? ' of type {"public.image"}' : ''}`; execFile('/usr/bin/osascript', ['-e', `set l to choose ${what} with prompt "Attach" with multiple selections allowed`, '-e', 'set o to ""', '-e', 'repeat with f in l', '-e', 'set o to o & POSIX path of f & linefeed', '-e', 'end repeat', '-e', 'o'], (e, out) => ok(e ? [] : out.split('\n').filter(Boolean).map((p) => p.replace(/(.)\/$/, '$1')))); }),
     reveal(a) { const path = String(a.path); if (!existsSync(path)) throw new Error('It is not there any more'); if (process.platform === 'darwin') execFile('/usr/bin/open', ['-R', path]); },
     async stop(a) { const visit = visits.get(a.room); if (visit) { visit.stop(); return []; } return need(a.room).stop(); },
