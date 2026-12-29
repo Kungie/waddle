@@ -18,7 +18,7 @@
 
 ## What it does
 
-- **Five agents.** Emperor leads and reviews, Macaroni builds, Rockhopper tests, Gentoo searches, Little does small jobs. Each has its own craft and can have its own model, and gains levels with the work it does.
+- **Five agents.** Emperor leads and reviews, Macaroni builds, Rockhopper tests, Gentoo searches, Little does small jobs. Each has its own craft and can have its own model, and gains levels with the work it does. You can flex your levels to your friends.
 - **Your accounts.** When one reaches its limit, the next takes over with the whole conversation.
 - **Mask.** Emails, cards, phone numbers, IDs, keys and hosts become stand-ins before a cloud model sees them, and turn back on your Mac.
 - **On another machine.** Run a session over your own SSH connection. It goes on while your Mac sleeps, behind the same mask.
