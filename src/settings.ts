@@ -9,12 +9,12 @@ export type Spec = { key: string; page: string; group?: string; label: string; h
 
 const c = (...pairs: string[]): Choice[] => pairs.map((p) => { const [value, label] = p.split(':'); return { value: value!, label: label ?? value! }; });
 const ASK = c('ask:Ask', 'allow:Allow'), ASK_OFF = c('ask:Ask', 'allow:Allow', 'off:Off');
-export const FAMILY_IDS = ['claude', 'chatgpt', 'gemini', 'local'] as const;
+export const FAMILY_IDS = ['claude', 'chatgpt', 'gemini', 'grok', 'local'] as const;
 export const BIRDS = ['emperor', 'little', 'gentoo', 'rockhopper', 'macaroni'] as const;
 export type Bird = (typeof BIRDS)[number];
 /** Every account that can answer, in the order in which they take over. A provider with a plan and a key is two accounts. */
-export const ACCOUNTS: Record<string, string> = { anthropic: 'Claude', 'openai-codex': 'ChatGPT plan', openai: 'OpenAI key', 'google-ai-ultra': 'Gemini plan', google: 'Gemini key', local: 'This machine' };
-const names: Record<string, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', local: 'Local', emperor: 'Emperor', little: 'Little', gentoo: 'Gentoo', rockhopper: 'Rockhopper', macaroni: 'Macaroni' };
+export const ACCOUNTS: Record<string, string> = { anthropic: 'Claude', 'openai-codex': 'ChatGPT plan', openai: 'OpenAI key', 'google-ai-ultra': 'Gemini plan', google: 'Gemini key', xai: 'Grok', local: 'This machine' };
+const names: Record<string, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', grok: 'Grok', local: 'Local', emperor: 'Emperor', little: 'Little', gentoo: 'Gentoo', rockhopper: 'Rockhopper', macaroni: 'Macaroni' };
 
 export const SPEC: Spec[] = [
   { key: 'name', page: 'profile', label: 'Name', help: 'Shown to people in a shared session', kind: 'text', def: 'Me' },
@@ -31,14 +31,14 @@ export const SPEC: Spec[] = [
   { key: 'effects', page: 'general', label: 'Effects at the extremes', help: 'Aurora at agentic effort, snow when everything is at its limit', kind: 'switch', def: true },
   { key: 'textSize', page: 'general', label: 'Text size', kind: 'choice', options: c('13:Small', '14:Normal', '16:Large'), def: '14' },
 
-  ...FAMILY_IDS.slice(0, 3).map((f): Spec => ({ key: `allow.${f}`, page: 'models', group: 'What each provider may get', label: names[f]!, kind: 'choice', options: c('off:Nothing', 'mask:Masked only', 'cloud:Masked or as written'), def: 'cloud' })),
+  ...FAMILY_IDS.slice(0, -1).map((f): Spec => ({ key: `allow.${f}`, page: 'models', group: 'What each provider may get', label: names[f]!, kind: 'choice', options: c('off:Nothing', 'mask:Masked only', 'cloud:Masked or as written'), def: 'cloud' })),
   { key: 'local.context', page: 'models', group: 'Models you run yourself', label: 'Context', help: 'What Ollama and LM Studio load. More needs more memory and time', kind: 'choice', options: c('auto:What fits', '8192:8k', '16384:16k', '32768:32k', '65536:64k', '131072:128k', '262144:256k'), def: 'auto' },
   { key: 'local.tools', page: 'models', group: 'Models you run yourself', label: 'Tools and rules', help: 'Small models work better with few, and start sooner', kind: 'choice', options: c('auto:Few for small models', 'few:Few', 'all:All'), def: 'auto' },
   { key: 'relay', page: 'accounts', label: 'When an account reaches its limit', help: 'The conversation, notes and steps go along', kind: 'choice', options: c('ask:Ask', 'auto:Switch on its own', 'off:Stop'), def: 'ask' },
   { key: 'relay.at', page: 'accounts', label: 'Switch at', help: 'Before the limit, so that no answer is cut off. Needs an account that tells how much is used', kind: 'choice', options: c('100:The limit', '95:95%', '90:90%', '80:80%'), def: '100' },
   { key: 'relay.back', page: 'accounts', label: 'Go back when the limit is over', help: 'Before your next message', kind: 'switch', def: false },
   { key: 'relay.order', page: 'accounts', label: 'Order', kind: 'order', options: Object.entries(ACCOUNTS).map(([value, label]) => ({ value, label })), def: Object.keys(ACCOUNTS).join() },
-  ...FAMILY_IDS.slice(0, 3).map((f): Spec => ({ key: `budget.${f}`, page: 'accounts', group: 'Your own limit for seven days, in million tokens', label: names[f]!, help: '0 is none', kind: 'number', def: 0, min: 0, max: 100_000 })),
+  ...FAMILY_IDS.slice(0, -1).map((f): Spec => ({ key: `budget.${f}`, page: 'accounts', group: 'Your own limit for seven days, in million tokens', label: names[f]!, help: '0 is none', kind: 'number', def: 0, min: 0, max: 100_000 })),
 
   { key: 'may.outside', page: 'permissions', group: 'Files', label: 'Read outside the folder', kind: 'choice', options: ASK_OFF, def: 'ask' },
   { key: 'may.edit', page: 'permissions', group: 'Files', label: 'Change files in the folder', help: 'In ask mode', kind: 'choice', options: ASK, def: 'ask' },
@@ -88,6 +88,13 @@ if (values['relay.first'] && !values['relay.order']) {
   const of: Record<string, string[]> = { claude: ['anthropic'], chatgpt: ['openai-codex', 'openai'], gemini: ['google-ai-ultra', 'google'], local: ['local'] };
   const old = ['relay.first', 'relay.second', 'relay.third', 'relay.last'].flatMap((k) => of[String(values[k])] ?? []);
   values['relay.order'] = [...new Set([...old, ...Object.keys(ACCOUNTS)])].join();
+}
+
+// An account that came later takes its place before this machine, and the order you chose stays.
+if (typeof values['relay.order'] === 'string') {
+  const old = values['relay.order'].split(','), had = new Set(old.map((x) => x.replace(/^-/, ''))), at = old.findIndex((x) => x.replace(/^-/, '') === 'local');
+  old.splice(at < 0 ? old.length : at, 0, ...Object.keys(ACCOUNTS).filter((x) => !had.has(x)));
+  values['relay.order'] = old.join();
 }
 
 /** An order names every account once. A minus in front leaves one out. */

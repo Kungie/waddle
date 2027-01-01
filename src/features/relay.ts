@@ -11,7 +11,7 @@ import { budget, payerName, share } from '../usage.ts';
 import { findLocal, label } from './models.ts';
 import { stepsOf } from './steps.ts';
 
-export const LIMIT = /usage limit|limit (?:has been )?reached|rate.?limit|quota|insufficient (?:funds|balance|credit)|credit balance|billing|too many requests|\b429\b|exceeded your/i;
+export const LIMIT = /usage limit|limit (?:has been )?reached|rate.?limit|quota|insufficient (?:funds|balance|credit)|credit balance|billing|too many requests|used all available credits|spending limit|\b429\b|exceeded your/i;
 
 /** What a session does at a limit, when it differs from the settings. It is kept in the session. */
 export type Relay = 'ask' | 'auto' | 'off';

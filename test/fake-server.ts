@@ -89,3 +89,36 @@ export async function fakeClaude(reply: (body: any, n: number) => Reply, tokens:
   const { port } = server.address() as AddressInfo;
   return { seen, statuses, dropped: () => dropped, port, close: () => { server.closeAllConnections(); server.close(); } };
 }
+
+/** A stand-in for a service with the Responses API, such as xAI. Thinking comes sealed and has to come back as it was. */
+export async function fakeGrok(reply: (body: any, n: number) => Reply) {
+  const seen: any[] = [];
+  const server = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (d) => { raw += d; });
+    req.on('end', () => {
+      const body = JSON.parse(raw), n = seen.push({ url: req.url, key: req.headers.authorization, ...body }), answer = reply(body, n);
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      let at = 0; const send = (type: string, data: object) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, sequence_number: at++, ...data })}\n\n`), output: any[] = [];
+      const item = (start: object, whole: object, between?: (index: number) => void) => { const output_index = output.length; send('response.output_item.added', { output_index, item: start }); between?.(output_index); send('response.output_item.done', { output_index, item: whole }); output.push(whole); };
+      send('response.created', { response: { id: `resp_${n}`, status: 'in_progress', output: [] } });
+      const thought = { type: 'reasoning', id: `rs_${n}`, summary: [], encrypted_content: `sealed-${n}` }; item(thought, thought);
+      if (typeof answer === 'string') {
+        const whole = { type: 'message', id: `msg_${n}`, role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: answer, annotations: [] }] };
+        item({ ...whole, status: 'in_progress', content: [] }, whole, (output_index) => {
+          send('response.content_part.added', { output_index, content_index: 0, item_id: whole.id, part: { type: 'output_text', text: '', annotations: [] } });
+          for (const delta of answer.match(/[\s\S]{1,3}/g) ?? []) send('response.output_text.delta', { output_index, content_index: 0, item_id: whole.id, delta });
+        });
+      } else {
+        const args = JSON.stringify(answer.args), whole = { type: 'function_call', id: `fc_${n}`, call_id: `call_${n}`, name: answer.tool, arguments: args, status: 'completed' };
+        item({ ...whole, arguments: '' }, whole, (output_index) => send('response.function_call_arguments.delta', { output_index, item_id: whole.id, delta: args }));
+      }
+      send('response.completed', { response: { id: `resp_${n}`, status: 'completed', output, usage: { input_tokens: 1000, output_tokens: 5, total_tokens: 1005, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } });
+      res.end();
+    });
+  });
+  await new Promise<void>((ok) => server.listen(0, '0.0.0.0', ok));
+  server.unref(); // a test that fails before close() must not keep the run open
+  const { port } = server.address() as AddressInfo;
+  return { seen, port, close: () => { server.closeAllConnections(); server.close(); } };
+}

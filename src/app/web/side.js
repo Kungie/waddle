@@ -251,7 +251,7 @@ export function ownPick(s, value, done) {
 }
 
 // Usage: price by day, stacked by provider. Shown at the side and in settings.
-const ORDER = ['claude', 'gemini', 'chatgpt', 'other'], NAMES = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT', other: 'Other' };
+const ORDER = ['claude', 'gemini', 'chatgpt', 'grok', 'other'], NAMES = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT', grok: 'Grok', other: 'Other' };
 let scope = 'all', unit = 'tokens', days = 30;
 export async function usageView(big = false) {
   const box = h('div');

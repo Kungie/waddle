@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">A coding harness for the Mac. Claude, ChatGPT and Gemini on your own accounts, or a model on your Mac.<br>Personal data is masked before it leaves.</p>
+<p align="center">A coding harness for the Mac. Claude, ChatGPT, Gemini and Grok on your own accounts, or a model on your Mac.<br>Personal data is masked before it leaves.</p>
 
 <p align="center">
   <a href="https://github.com/Kungie/waddle/releases/latest/download/Waddle-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png"><img src="docs/images/download-light.png" height="44" alt="Download for Mac"></picture></a>
@@ -24,7 +24,7 @@
 - **On another machine.** Run a session over your own SSH connection. It goes on while your Mac sleeps, behind the same mask.
 - **Context you can see.** Old turns fold into notes that stay in your project as Markdown.
 - **Together.** Give a friend your invite code and work on the same project at the same time, each with a context of your own, encrypted, on the same network or VPN.
-- **Web search.** Claude, ChatGPT and Gemini search with their own service, so no other company learns what you look for.
+- **Web search.** Claude, ChatGPT, Gemini and Grok search with their own service, so no other company learns what you look for.
 - **Extensions.** MCP servers, hooks and plugins, from a list or your own, and the skills of your project after you say yes.
 - **Yours.** Dark or light, in ten languages besides English.
 - **Side by side.** A session on its own Git branch, two sessions next to each other, a terminal, files, a browser and your simulator in one window.

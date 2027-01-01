@@ -44,7 +44,7 @@ The first four, in this order, were checked for color blindness on `bg`. Charts 
 - Context rings, from the core outward: rules `cloud`, notes `mask`, recent turns `local`, older turns `violet`, free space `line`.
 - Effort: off and minimal `dim`, low `local`, medium `mask`, high `violet`, xhigh `cloud`, max `rose`, agentic is all of them moving (the aurora).
 - Mode, in this order everywhere: plan `violet`, ask `ink`, auto `cloud`, bypass `rose`. In the composer the word Bypass is `rose` too, also in the terminal, because it has to be seen without looking for it.
-- Usage: each provider keeps one tone in every chart: Claude `cloud`, Gemini `mask`, ChatGPT `local`, anything else `violet`. This machine costs nothing and is not in the price chart.
+- Usage: each provider keeps one tone in every chart: Claude `cloud`, Gemini `mask`, ChatGPT `local`, Grok `violet`, anything else `dim`. This machine costs nothing and is not in the price chart.
 - Pull requests: open `local`, merged `violet`, closed `rose`, draft `dim`. Added lines `local`, removed ones `rose`.
 - Agents: Emperor `cloud`, Little `mask`, Gentoo `local`, Macaroni `violet`, Rockhopper `rose`. Only the drawing and the name take the tone, what the agent says stays `ink`. A person's penguin is white until they choose one of the five.
 - A signal is a word, a 2 px line, a 6 px square or a bar. Text in a list keeps `ink` or `dim` with a colored square next to it. The word is always there too, so nothing depends on seeing color.

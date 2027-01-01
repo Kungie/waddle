@@ -1,4 +1,4 @@
-// /model and /login: Claude, ChatGPT, Gemini, or a model on this machine.
+// /model and /login: Claude, ChatGPT, Gemini, Grok, or a model on this machine.
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { PREFERRED, PROVIDERS } from '../family.ts';
 import { discover, remember } from '../local/find.ts';
@@ -68,7 +68,7 @@ export async function chooseModel(pi: ExtensionAPI, ctx: ExtensionContext, login
 
 export async function chooseLogin(ctx: ExtensionContext, login: Login) {
   const choice = await ask<string>(ctx, [
-    ...FAMILIES.map((f) => ({ name: f.name, note: { Claude: 'Pro or Max, billed as extra usage', ChatGPT: 'Plus or Pro', Gemini: 'Google AI Ultra, renews every 7 days' }[f.name], value: f.login })),
+    ...FAMILIES.map((f) => ({ name: f.name, note: { Claude: 'Pro or Max, billed as extra usage', ChatGPT: 'Plus or Pro', Gemini: 'Google AI Ultra, renews every 7 days', Grok: 'SuperGrok or X Premium' }[f.name], value: f.login })),
     { name: 'Other', note: 'API key or another provider', value: '' },
   ], { typed: '/login' });
   if (choice !== undefined) login(choice || undefined);

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 /** For commands on the network, once you allowed one: what `ssh`, `gh`, `npm` and the tools of clouds sign in with. */
 const TOOLS = ['.ssh', '.config/gh', '.config/gcloud', '.config/git/credentials', '.aws', '.azure', '.kube', '.docker/config.json', '.npmrc', '.netrc', '.pypirc', '.git-credentials', '.cargo/credentials', '.cargo/credentials.toml', '.gem/credentials', '.terraform.d', 'Library/Keychains'];
 /** For no command in the sandbox. */
-const NEVER = ['.gnupg', '.password-store', '.local/share/keyrings', '.zsh_history', '.bash_history', '.claude/.credentials.json', '.codex/auth.json', '.gemini/oauth_creds.json', '.pi/agent/auth.json', '.waddle-there/data', '.mozilla', '.config/google-chrome', '.config/chromium', '.config/BraveSoftware', '.config/microsoft-edge', '.config/1Password',
+const NEVER = ['.gnupg', '.password-store', '.local/share/keyrings', '.zsh_history', '.bash_history', '.claude/.credentials.json', '.codex/auth.json', '.gemini/oauth_creds.json', '.grok/auth.json', '.grok/user-settings.json', '.pi/agent/auth.json', '.waddle-there/data', '.mozilla', '.config/google-chrome', '.config/chromium', '.config/BraveSoftware', '.config/microsoft-edge', '.config/1Password',
   'Library/Safari', 'Library/Cookies', 'Library/Messages', 'Library/Mail', 'Library/Containers/com.apple.Safari', 'Library/Group Containers/2BUA8C4S2C.com.1password', ...['Google/Chrome', 'Chromium', 'BraveSoftware', 'Microsoft Edge', 'Firefox', 'Arc', 'Vivaldi', 'com.operasoftware.Opera', '1Password', 'Bitwarden'].map((n) => `Library/Application Support/${n}`)];
 
 export const signIns = (online = false) => [...(online ? [] : TOOLS), ...NEVER].map((p) => join(homedir(), p));

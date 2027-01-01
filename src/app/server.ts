@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { ModelRuntime, SessionManager } from '@earendil-works/pi-coding-agent';
 import { list as notesOf, readNote, saveNote } from '../context/rookery.ts';
-import { familyOf, PREFERRED, PROVIDERS, type Family } from '../family.ts';
+import { CLOUDS, familyOf, PREFERRED, PROVIDERS, type Family } from '../family.ts';
 import { onAgents } from '../features/agents.ts';
 import { levels, onLevel } from '../levels.ts';
 import { hooks, saveHooks } from '../features/hooks.ts';
@@ -103,7 +103,7 @@ export async function serve(on: number | { sock: string } = 0) {
     const list = usable().filter((m, _i, l) => !(/-\d{8}$/.test(m.id) && l.some((x) => x.provider === m.provider && m.id.startsWith(`${x.id}-`))));
     const row = (m: (typeof list)[number]) => ({ provider: m.provider, id: m.id, name: (m.name ?? m.id).replace(/ \(latest\)$/, ''), window: m.contextWindow, ...(m.provider.startsWith('away-') && { at: serverOf(m.provider) }), in: m.cost?.input ?? 0, out: m.cost?.output ?? 0, local: isLocal(m) });
     return {
-      families: (['claude', 'chatgpt', 'gemini'] as Exclude<Family, 'local'>[]).map((id) => { const on = PROVIDERS[id].find((p) => list.some((m) => m.provider === p)); return { id, provider: on ?? PROVIDERS[id][0]!, ready: !!on, plan: !!on && runtime.isUsingOAuth(on), rests: !!on && rests(on), allow: get(`allow.${id}`), models: on ? list.filter((m) => m.provider === on).map(row) : [] }; }),
+      families: CLOUDS.map((id) => { const on = PROVIDERS[id].find((p) => list.some((m) => m.provider === p)); return { id, provider: on ?? PROVIDERS[id][0]!, ready: !!on, plan: !!on && runtime.isUsingOAuth(on), rests: !!on && rests(on), allow: get(`allow.${id}`), models: on ? list.filter((m) => m.provider === on).map(row) : [] }; }),
       local: list.filter((m) => familyOf(m.provider) === 'local').map(row),
       other: list.filter((m) => !familyOf(m.provider)).map(row),
     };

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { decode, encode } from '../src/share/wire.ts';
 import { readNews } from '../src/app/inbox.ts';
 import { PREFERRED } from '../src/family.ts';
-import { fakeClaude, fakeServer, models, type Reply } from './fake-server.ts';
+import { fakeClaude, fakeGrok, fakeServer, models, type Reply } from './fake-server.ts';
 
 const BIN = fileURLToPath(new URL('../bin/waddle-app.mjs', import.meta.url));
 const IBAN = 'TR33 0006 1005 1978 6457 8413 26', EMAIL = 'alice.kaya@example.com';
@@ -491,6 +491,23 @@ test('a web search goes to the provider that answers, by itself, through the gua
   assert.ok(!all(claude.seen).includes(EMAIL)); assert.ok(!/Look for/.test(text), 'the conversation stays out of it'); assert.match(all(claude.seen[2].messages), /https:\/\/example\.com/);
   assert.equal(readFileSync(join(p.home, 'ledger', 'ledger.jsonl'), 'utf8').trim().split('\n').length, 3, 'each request is in the ledger');
   await p.call('level', { level: 'Local' }); claude.close();
+});
+
+test('Grok works like the others: masked, with its own search, in the order of accounts', async () => {
+  const grok = await fakeGrok((b): Reply => { const text = all(b.input); return /You search the web/.test(text) ? 'Version 3. Sources:\nhttps://example.com' : /function_call_output/.test(text) ? `Written to ${/⟦EMAIL·\d+⟧/.exec(text)?.[0]}.` : { tool: 'web_search', args: { query: 'Which version is current?' } }; });
+  // The order was saved before Grok was there.
+  const p = await waddle('grok', 1, { 'relay.order': 'google,-openai,anthropic,openai-codex,google-ai-ultra,-local' }, { xai: { baseUrl: `http://0.0.0.0:${grok.port}/v1`, apiKey: 'test' } });
+  assert.deepEqual((await p.call('limits')).map((l: any) => [l.id, l.on]), [['google', true], ['openai', false], ['anthropic', true], ['openai-codex', true], ['google-ai-ultra', true], ['xai', true], ['local', false]]);
+  const family = (await p.call('boot', {})).models.families.find((f: any) => f.id === 'grok'); assert.equal(family.ready, true); assert.ok(family.models.some((m: any) => m.id === PREFERRED.xai), 'the model it starts with is in the list');
+  const { meta } = await p.call('new', { cwd: p.cwd }), room = meta.id; await p.call('model', { room, provider: 'xai', id: PREFERRED.xai });
+  await p.call('send', { room, text: `Find the version and write to ${EMAIL}` });
+  await p.until('the answer', () => p.texts(room).some((i) => i.text === `Written to ${EMAIL}.`)); await p.quiet(room); assert.equal(p.metas.get(room).model.family, 'grok');
+  assert.equal(grok.seen.length, 3); assert.ok(!all(grok.seen).includes(EMAIL)); assert.match(all(grok.seen[0].input), /⟦EMAIL·\d+⟧/); assert.deepEqual(grok.seen.map((r) => r.url), Array(3).fill('/v1/responses'));
+  assert.deepEqual(grok.seen[1].tools, [{ type: 'web_search' }]); assert.ok(!/write to/.test(all(grok.seen[1].input)), 'the conversation stays out of the search');
+  assert.ok(grok.seen[2].input.some((i: any) => i.type === 'reasoning' && i.encrypted_content === 'sealed-1'), 'its thinking comes back as it was');
+  const ledger = readFileSync(join(p.home, 'ledger', 'ledger.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); assert.deepEqual(ledger.map((l) => l.provider), ['xai', 'xai', 'xai']); assert.equal(ledger[0].masked.EMAIL, 1);
+  await p.call('set', { key: 'allow.grok', value: 'off' }); await p.call('send', { room, text: 'One more' }); await p.until('the refusal', () => p.texts(room).some((i) => /Grok is set to get nothing/.test(i.text ?? ''))); assert.equal(grok.seen.length, 3);
+  grok.close();
 });
 
 test('skills of a project are used after a yes, once for the project', async () => {
