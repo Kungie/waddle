@@ -21,7 +21,7 @@ const model = await claude();
 // A key that is none, so that the list of models is the one a person sees after signing in. One model of each provider answers through the stand-in.
 const here = ({ id, name, reasoning, input, cost, contextWindow, maxTokens, thinkingLevelMap }) => ({ id, name, reasoning, input, cost, contextWindow, maxTokens, thinkingLevelMap, api: 'anthropic-messages', baseUrl: model.url });
 writeFileSync(join(own, 'agent', 'models.json'), JSON.stringify({ providers: {
-  anthropic: { apiKey: 'none', baseUrl: model.url }, openai: { apiKey: 'none', models: [here(OPENAI_MODELS['gpt-6.2-sol'])] }, google: { apiKey: 'none', models: [here(GOOGLE_MODELS['gemini-pro-latest'])] },
+  anthropic: { apiKey: 'none', baseUrl: model.url }, openai: { apiKey: 'none', models: [here(OPENAI_MODELS['gpt-6.2-sol'])] }, google: { apiKey: 'none', models: [here(GOOGLE_MODELS['gemini-pro-latest'])] }, xai: { apiKey: 'none', models: [here(XAI_MODELS['grok-4.7'])] },
 } }));
 writeFileSync(join(own, 'app.json'), JSON.stringify({ seen: ['setup', 'main', 'files', 'context', 'changes', 'browser', 'model', 'github', 'usage', 'people', 'local', 'settings', 'mine', 'schedule', 'terminal', 'phone', 'extensions', 'profile', 'inbox'], folders: [work, other], projects: [work, other], last: work,
   layout: { mine: ['steps', 'pulls', 'limits', 'context', 'changes', 'agents', 'local'], width: 340, left: true, near: 248, shut: [] }, pulls: true }));

@@ -50,7 +50,7 @@ const LONG = [
   ['Run the tests', [run('npm test 2>&1 | tail -9')], 'All tests pass, for both harbours.'],
 ];
 export const PAST = [
-  { cwd: 'tides', model: ['google', 'gemini-pro-latest'], hours: 74, asks: ['Why is the first visit to the map slow?'], script: [[read('src/enter.js')], [{ text: 'The cache is empty after a start. The first visit fills it, and every later one is fast.' }]] },
+  { cwd: 'tides', model: ['xai', 'grok-4.7'], hours: 74, asks: ['Why is the first visit to the map slow?'], script: [[read('src/enter.js')], [{ text: 'The cache is empty after a start. The first visit fills it, and every later one is fast.' }]] },
   { cwd: 'tides', model: ['anthropic', 'claude-opus-5-6'], hours: 49, asks: ['Round heights to five centimetres'], script: [[{ text: 'Rounding belongs in the display. The sum keeps the exact height, or a boat may get a berth too early.' }]] },
   { cwd: 'harbor', model: ['openai', 'gpt-6.2-sol'], hours: 27, asks: ['Which pages can a browser cache?'], script: [[read('src/server.js')], [{ text: 'None of them now. The start page can stay in the cache for an hour. The sign-in must never be kept.' }]] },
   { cwd: 'harbor', model: ['google', 'gemini-pro-latest'], hours: 5, asks: ['Write a short text for the sign-in page'], script: [[{ text: 'Sign in with your name and your PIN.\n\nForgot it? Ask at the harbour office.' }]] },
