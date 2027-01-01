@@ -68,9 +68,9 @@ const PATHS = {
   check: 'M3 8.500 6.500 12 13 4.500', back: 'M9.500 3.500 5 8l4.500 4.500', next: 'M6.500 3.500 11 8l-4.500 4.500', again: 'M13 8a5 5 0 1 1-1.500-3.500M13 2v3h-3', out: 'M6 3H3v10h10v-3M9 2.500h4.500V7M13 3 7.500 8.500',
 };
 export const line = (name, size = 16) => raw(name === 'stop' ? `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor"><path d="M4 4h8v8H4Z"/></svg>` : `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="${PATHS[name]}"/></svg>`);
-// Who answers: the provider's own mark, in its tone. A model on this machine and an unknown provider get a shape of ours.
+// Who answers: the provider's own mark, in its tone. Grok's has no color, so it stays `ink`. A model on this machine and an unknown provider get a shape of ours.
 const OURS = { local: 'M3 3.500h10v7H3ZM1 13h14', other: 'M8 2 14 8l-6 6-6-6Z' };
-export const mark = (family, size = 14) => raw(`<svg class="mark" width="${size}" height="${size}" viewBox="0 0 ${LOGOS[family] ? '24 24' : '16 16'}" style="color:var(--${familyTone(family)})" aria-hidden="true">${LOGOS[family] ? `<path fill="currentColor" fill-rule="evenodd" d="${LOGOS[family]}"/>` : `<path stroke="currentColor" stroke-width="1.200" fill="none" d="${OURS[family] ?? OURS.other}"/>`}</svg>`);
+export const mark = (family, size = 14) => raw(`<svg class="mark" width="${size}" height="${size}" viewBox="0 0 ${LOGOS[family] ? '24 24' : '16 16'}" style="color:var(--${family === 'grok' ? 'ink' : familyTone(family)})" aria-hidden="true">${LOGOS[family] ? `<path fill="currentColor" fill-rule="evenodd" d="${LOGOS[family]}"/>` : `<path stroke="currentColor" stroke-width="1.200" fill="none" d="${OURS[family] ?? OURS.other}"/>`}</svg>`);
 export const sq = (c) => (c === 'agentic' ? h('i.sq.agentic') : h('i.sq', { c }));
 
 // The server. Its key comes once, in the address, and stays in this window.
